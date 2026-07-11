@@ -13,6 +13,7 @@ const USER_ID_KEY = "torny_uid";
 const SESSION_KEY = "torny_qs";
 const DISCLAIMER_KEY = "torny_disclaimer_accepted";
 const MESSAGES_KEY = "torny_messages";
+const PENDING_PAYMENT_KEY = "torny_pending_payment";
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 function getPlanFromToken(token: string | null): "basic" | "plus" | null {
@@ -274,6 +275,8 @@ function PaymentModal({ onClose, onSuccess, lastQuestion }: { onClose: () => voi
       });
       const data = await res.json();
       if (data.qr && data.intentId) {
+        // Persist so a refresh mid-payment can still recover the token on reload.
+        localStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify({ intentId: data.intentId, plan: selectedPlan }));
         setQr(data.qr);
         setLoading(false);
         startPolling(data.intentId, selectedPlan);
@@ -455,6 +458,32 @@ export default function ChatPage() {
     }
     setUserId(uid);
 
+    // If a payment was started but the tab refreshed before the token was saved,
+    // try to recover it silently instead of dumping the user back at the paywall.
+    const pendingRaw = !stored ? localStorage.getItem(PENDING_PAYMENT_KEY) : null;
+    if (pendingRaw) {
+      try {
+        const { intentId, plan: pendingPlan } = JSON.parse(pendingRaw) as { intentId: string; plan: "basic" | "plus" };
+        fetch(`/api/payment/verify?id=${intentId}&plan=${pendingPlan}`)
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.token) {
+              localStorage.setItem(ACCESS_TOKEN_KEY, d.token);
+              localStorage.removeItem(PENDING_PAYMENT_KEY);
+              setAccessToken(d.token);
+              setPlan(getPlanFromToken(d.token));
+              setShowPayModal(false);
+            } else {
+              // Payment never completed — clear it so it doesn't retry forever.
+              localStorage.removeItem(PENDING_PAYMENT_KEY);
+            }
+          })
+          .catch(() => {});
+      } catch {
+        localStorage.removeItem(PENDING_PAYMENT_KEY);
+      }
+    }
+
     try {
       const raw = localStorage.getItem(SESSION_KEY);
       if (raw) {
@@ -462,7 +491,8 @@ export default function ChatPage() {
         if (Date.now() - ts < SESSION_TTL_MS) {
           setQuestionCount(count);
           setSessionTs(ts);
-          if (count >= FREE_LIMIT && !stored) setShowPayModal(true);
+          // Don't flash the paywall while a pending payment is being recovered.
+          if (count >= FREE_LIMIT && !stored && !pendingRaw) setShowPayModal(true);
         } else {
           localStorage.removeItem(SESSION_KEY);
         }
@@ -584,6 +614,7 @@ export default function ChatPage() {
           onClose={() => setShowPayModal(false)}
           onSuccess={(token) => {
             localStorage.setItem(ACCESS_TOKEN_KEY, token);
+            localStorage.removeItem(PENDING_PAYMENT_KEY);
             setAccessToken(token);
             setPlan(getPlanFromToken(token));
             setShowPayModal(false);
