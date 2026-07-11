@@ -213,6 +213,37 @@ export async function getApprovedLawyers(): Promise<LawyerAppData[]> {
   return getApplicationsByStatus("approved");
 }
 
+export interface PaymentRecord {
+  intentId: string;
+  plan: "basic" | "plus";
+  amount: number;
+  status: string;
+  paidAt: string;
+}
+
+export async function recordPayment(p: PaymentRecord): Promise<void> {
+  // Idempotent: keyed by intentId so duplicate webhook deliveries don't double-count.
+  const existing = await cmd(["GET", `payment:${p.intentId}`]);
+  await cmd(["SET", `payment:${p.intentId}`, JSON.stringify(p)]);
+  if (!existing) {
+    await cmd(["LPUSH", "payments:recent", p.intentId]);
+    await cmd(["LTRIM", "payments:recent", 0, 199]);
+    await pipeline([
+      ["INCR", "payments:total"],
+      ["INCRBY", "payments:revenue", p.amount],
+    ]);
+  }
+}
+
+export async function getRecentPayments(limit = 50): Promise<PaymentRecord[]> {
+  const ids = await cmd<string[]>(["LRANGE", "payments:recent", 0, limit - 1]);
+  if (!Array.isArray(ids) || ids.length === 0) return [];
+  const results = await pipeline(ids.map((id) => ["GET", `payment:${id}`]));
+  return results
+    .map((r) => parseJSON<PaymentRecord>(r))
+    .filter(Boolean) as PaymentRecord[];
+}
+
 export async function getUserQuestionCount(userId: string): Promise<number> {
   const count = await cmd<string>(["GET", `user:${userId}:qcount`]);
   return toNumber(count);

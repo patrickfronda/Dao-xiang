@@ -1,5 +1,5 @@
 import { verifyAdminToken } from "@/app/lib/adminAuth";
-import { getAnalytics } from "@/app/lib/kv";
+import { getAnalytics, getRecentPayments } from "@/app/lib/kv";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +9,6 @@ export async function GET(req: Request) {
   if (!verifyAdminToken(token)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const data = await getAnalytics();
-  return Response.json(data);
+  const [data, payments] = await Promise.all([getAnalytics(), getRecentPayments(50)]);
+  return Response.json({ ...data, payments });
 }
