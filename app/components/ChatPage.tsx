@@ -689,8 +689,11 @@ export default function ChatPage() {
                 <p className="text-blue-200 text-sm sm:text-base leading-relaxed mb-1 max-w-lg mx-auto">
                   {isFil ? "Your 24/7 legal info guide — nagbibigay ng pangkalahatang impormasyon tungkol sa batas ng Pilipinas. Hindi abogado si Torny, pero lagi siyang nandito para tumulong." : "Your 24/7 guide to Philippine legal information. I'm not a lawyer, but I'll help you understand your rights and options — fast, confidential, always available."}
                 </p>
+                <p className="text-[#fcd116] font-bold text-sm sm:text-base mt-3 mb-1">
+                  {isFil ? "Walang sign-up. Walang subscription. Mag-chat lang agad. 💬" : "No sign-up. No subscription. Just start chatting. 💬"}
+                </p>
                 <div className="flex flex-wrap justify-center gap-2 my-5 text-xs">
-                  {["⚡ 24/7 Available", "🔒 Confidential", "📚 Philippine Law", isFil ? "💬 Sa Filipino" : "💬 In English"].map((f) => (
+                  {[isFil ? "✅ Walang Sign-up" : "✅ No Sign-up", isFil ? "✅ Walang Bayad para Magsimula" : "✅ Free to Start", "⚡ 24/7", "📚 Philippine Law"].map((f) => (
                     <span key={f} className="bg-white/10 text-blue-100 rounded-full px-3 py-1">{f}</span>
                   ))}
                 </div>
