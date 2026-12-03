@@ -684,7 +684,7 @@ export default function ChatPage() {
                   </div>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">
-                  {isFil ? <>Kamusta! Ako si <span className="text-[#fcd116]">Torny AI</span>.</> : <>Hi! I&apos;m <span className="text-[#fcd116]">Torny AI</span>.</>}
+                  {isFil ? <>Kamusta! Ako si <span className="text-[#fcd116]">Torny</span>.</> : <>Hi! I&apos;m <span className="text-[#fcd116]">Torny</span>.</>}
                 </h2>
                 <p className="text-blue-200 text-sm sm:text-base leading-relaxed mb-1 max-w-lg mx-auto">
                   {isFil ? "Your 24/7 legal info guide — nagbibigay ng pangkalahatang impormasyon tungkol sa batas ng Pilipinas. Hindi abogado si Torny, pero lagi siyang nandito para tumulong." : "Your 24/7 guide to Philippine legal information. I'm not a lawyer, but I'll help you understand your rights and options — fast, confidential, always available."}
