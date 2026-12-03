@@ -56,24 +56,6 @@ const CATEGORIES = [
   { emoji: "🤝", label: "Katarungang Pambarangay",  prompt: "How does the Katarungang Pambarangay system work?" },
 ];
 
-const SUGGESTED_EN = [
-  "How do I file for annulment in the Philippines?",
-  "What are my rights when arrested by the police?",
-  "How do I file an illegal dismissal complaint?",
-  "How can I get a free lawyer from PAO?",
-  "How do I file a VAWC complaint?",
-  "What is small claims court and how do I use it?",
-];
-
-const SUGGESTED_FIL = [
-  "Paano mag-file ng annulment sa Pilipinas?",
-  "Ano ang aking mga karapatan kapag inaresto ng pulis?",
-  "Paano mag-reklamo ng illegal dismissal?",
-  "Paano makakakuha ng abogado sa PAO?",
-  "Paano mag-file ng VAWC complaint?",
-  "Ano ang small claims court at paano ito gamitin?",
-];
-
 function parseInline(text: string): React.ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g);
   return parts.map((part, i) => {
@@ -707,14 +689,6 @@ export default function ChatPage() {
                   </div>
                 </form>
                 <div className="h-1 w-24 bg-gradient-to-r from-[#0038a8] via-[#fcd116] to-[#ce1126] rounded-full mx-auto mb-8" />
-                <p className="text-xs font-bold text-blue-300 uppercase tracking-widest mb-3 text-left">{isFil ? "Mga madalas na tanong" : "Frequently asked questions"}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-left mb-8">
-                  {(isFil ? SUGGESTED_FIL : SUGGESTED_EN).map((q) => (
-                    <button key={q} onClick={() => sendMessage(q)} className="text-sm text-blue-200 hover:text-white text-left py-1.5 leading-snug transition-colors hover:underline underline-offset-2">
-                      {q}
-                    </button>
-                  ))}
-                </div>
                 <p className="text-xs text-blue-200 leading-relaxed max-w-md mx-auto bg-white/10 rounded-xl p-3 border border-white/20">
                   <strong className="text-white">Disclaimer:</strong> For general information only, not a substitute for official legal representation. For personal legal assistance, call <strong className="text-white">PAO: 8524-2100</strong>.
                 </p>
